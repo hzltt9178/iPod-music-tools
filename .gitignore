@@ -1,0 +1,56 @@
+# 环境变量与本地私有配置（仅显式放行 .env.example）
+.env
+.env.*
+!.env.example
+*.local.*
+config.local.*
+
+# 私钥、证书与敏感凭据
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credential*
+
+# 个人历史交接记录与本地手册（仅保留本地，不入库）
+docs/HANDOFF.md
+*.docx
+
+# 外部二进制、运行时与设备数据库备份快照（体积大或含设备私有数据，不入库）
+iOpenPod/
+ipod_db_backup_*/
+ncmdump/
+.python/
+.venv/
+venv/
+.agents/skills/ipod-music-prep/scripts/vendor/
+
+# 音频、报告、本地数据库、缓存与临时产物
+*.mp3
+*.ncm
+*.flac
+*.wav
+*.m4a
+*.lrc
+*.csv
+*.xlsx
+*.xls
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.part.mp3
+dist/
+build/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 本地系统与编辑器杂项
+Thumbs.db
+Desktop.ini
+~$*

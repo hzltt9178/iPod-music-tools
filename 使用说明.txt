@@ -1,0 +1,93 @@
+iPod 音乐预处理工具包（网易云 → iPod nano 5）
+================================================
+
+目录里有什么
+------------------------------------------------
+iOpenPod\                       开源 iPod 管理器 v2.1.4（本地放置，不入库），写歌进 iPod 用
+ncmdump\ncmdump.exe             网易云 .ncm 解密工具 v1.5.1（本地放置，不入库）
+lrc2uslt.py                     把同目录同名 .lrc 歌词写进 mp3 的 ID3 USLT 帧
+scripts\                        核心辅助脚本：
+  - _env.py                     读取根目录 .env 本地路径配置（零第三方依赖）
+  - embed_lyrics.py             跨目录把 .lrc 写入曲库 mp3
+  - audit_library.py            对曲库目录做全量体检，输出 CSV
+  - gen_audit_report.py         把体检 CSV 转为三表 Excel 体检报告
+  - netease_order.py            按网易云歌单偏好顺序生成 M3U8 / 改名计划
+.agents\skills\ipod-music-prep\ 新一代全流程技能（ipod_nano_prep.py + 规范参考）
+.env.example                    本地路径配置模板（复制为 .env 后填入本机真实目录）
+AGENTS.md                       工作区规则与调用约定
+ipod_db_backup_*\               iPod 数据库快照（本地备份，出事能回滚，别删，不入库）
+使用说明.txt                    本文件
+
+
+首次配置
+------------------------------------------------
+复制 `.env.example` 为 `.env`，填入本机的曲库目录与外部歌词目录（`.env` 已被 `.gitignore` 忽略）。
+
+
+典型处理流程
+------------------------------------------------
+① 收件箱放 .ncm 文件（或 mp3 + 同名 .lrc）
+       ↓  ipod_nano_prep.py（解码 / 合规复用或转码 / 补封面 / 写 ID3v2.3 与 USLT / 归档）
+② 落盘到输出曲库目录（按专辑分目录或 --flat 平铺）
+       ↓  --verify-only 只读复核 / audit_library.py + gen_audit_report.py 按需体检
+③ 人工打开 iOpenPod 同步到 iPod nano 5
+       ↓  点 Sync 前务必核对右上角 Net 数值
+④ 完成
+
+
+一、核心脚本调用（Python 环境）
+------------------------------------------------
+解释器（可在工作区内置独立 Python 3.13，或使用系统 Python；依赖 mutagen / zhconv / openpyxl）：
+    .\.python\python.exe  （或快捷命令 .\py.cmd）
+
+全流程主脚本（v1.1）：
+    .\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py
+
+常用命令（在仓库根目录执行，PowerShell）：
+    $PY = ".\.python\python.exe"
+    $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
+
+    & $PY $S "D:\Music\Inbox" -o "D:\Music\iPod" --dry-run    # 空跑预览
+    & $PY $S "D:\Music\Inbox" -o "D:\Music\iPod"              # 正式处理（兼容存量命名加 --name-style artist-title）
+    & $PY $S --verify-only "D:\Music\iPod"                    # 并发只读复核
+    & $PY $S --fix-cover "D:\Music\iPod"                      # 原位修封面帧 type=3（内置音频区 MD5 校验）
+    & $PY -m unittest discover -s ".\tests" -v                # 运行 9 项回归测试
+
+
+二、ncmdump（命令行）
+------------------------------------------------
+位置：.\ncmdump\ncmdump.exe
+
+批量转换整个文件夹（含子目录）：
+    .\ncmdump\ncmdump.exe -d "D:\Music\CloudMusic\MP3" -r -o "D:\Music\Decoded"
+
+把 .ncm 直接拖到 ncmdump.exe 图标上也能转换，输出到原目录。
+参数：-h 帮助  -d 目录  -r 递归  -o 输出目录  -m 转完删源文件（谨慎）  -v 版本
+来源：https://github.com/taurusxin/ncmdump  (MIT)
+
+
+三、iOpenPod（图形界面）
+------------------------------------------------
+位置：.\iOpenPod\iOpenPod.exe
+
+双击运行，无需安装 Python。插入 iPod 并确认识别为驱动器后：
+  选设备 → 浏览/编辑曲库 → Sync with Host → 勾选要同步的内容 → Sync
+
+转码依赖：FFmpeg、FFprobe、Chromaprint(fpcalc)。
+如果重开后仍提示 Missing，不要再点 Install Missing Tools，直接重启 iOpenPod，或从
+设置 → Media Tools 手动指定（WinGet 安装典型位置）：
+  ffmpeg.exe  %LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-<版本>-full_build\bin\ffmpeg.exe
+  ffprobe.exe 同上目录
+  fpcalc.exe  %LOCALAPPDATA%\Microsoft\WinGet\Packages\AcoustID.Chromaprint_Microsoft.Winget.Source_8wekyb3d8bbwe\chromaprint-fpcalc-<版本>-windows-x86_64\fpcalc.exe
+
+重要：同步前先看 Sync 界面右上角的 Net 数值。
+      正常 Net 应约等于新增体积；若显示接近整库大小，说明判重失效，不要点 Sync。
+
+来源：https://github.com/TheRealSavi/iOpenPod  (GPL-3.0)
+
+
+四、数据库备份
+------------------------------------------------
+ipod_db_backup_*\ 里是首次操作前的本地 iPod 数据库快照，
+包含 iTunesCDB、Play Counts、iTunes Library.itlp 等。请勿删除（已被 .gitignore 忽略）。
+异常时把文件复制回 iPod 盘符下的 iPod_Control\iTunes\ 即可回滚（先关闭 iOpenPod）。
