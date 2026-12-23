@@ -365,6 +365,71 @@ class ToolchainTests(unittest.TestCase):
         self.assertNotIn("[", txt)
         self.assertEqual(before, embed_lyrics.audio_md5(p))
 
+    # 10
+    def test_instrumental_without_lrc_gets_placeholder(self):
+        src_dir = self.tmp / "inst_src"
+        out_default = self.tmp / "inst_out_default"
+        out_empty = self.tmp / "inst_out_empty"
+        src = src_dir / "JABBERLOOP - Orange.mp3"
+        make_mp3(src, seconds=4)
+        write_tags(src, title="Orange", artist="JABBERLOOP",
+                   album="Orange / continuum",
+                   apic=(3, make_png(self.tmp / "inst_cover.png", size=300)))
+
+        rc = quiet(prep.main, [
+            str(src), "-o", str(out_default), "--flat",
+            "--name-style", "artist-title", "--no-online",
+            "--report", str(self.tmp / "inst_default.csv"),
+        ])
+        self.assertEqual(rc, 0)
+        us = ID3(str(out_default / "JABBERLOOP - Orange.mp3")).getall("USLT")
+        self.assertTrue(us)
+        self.assertEqual(us[0].encoding, 1)
+        self.assertEqual(us[0].lang, "chi")
+        self.assertEqual(us[0].desc, "")
+        self.assertEqual(str(us[0].text), "纯音乐，请欣赏")
+
+        rc2 = quiet(prep.main, [
+            str(src), "-o", str(out_empty), "--flat",
+            "--name-style", "artist-title", "--no-online",
+            "--lyrics-placeholder", "",
+            "--report", str(self.tmp / "inst_empty.csv"),
+        ])
+        self.assertEqual(rc2, 0)
+        self.assertFalse(
+            ID3(str(out_empty / "JABBERLOOP - Orange.mp3")).getall("USLT")
+        )
+
+        # 仅有元信息的外部 .lrc 不应遮蔽真实内嵌歌词；--no-lyrics 应同时屏蔽内嵌与占位
+        emb_dir = self.tmp / "emb_src"
+        out_emb = self.tmp / "emb_out"
+        out_nolyr = self.tmp / "nolyr_out"
+        emb = emb_dir / "Artist - Song.mp3"
+        make_mp3(emb, seconds=4)
+        write_tags(emb, title="Song", artist="Artist", album="Alb",
+                   apic=(3, make_png(self.tmp / "emb_cover.png", size=300)),
+                   uslt="真实内嵌歌词第一行")
+        (emb_dir / "Artist - Song.lrc").write_text(
+            "[00:00.00]作词: 张三\n[00:01.00]作曲: 李四\n", encoding="utf-8"
+        )
+        rc3 = quiet(prep.main, [
+            str(emb), "-o", str(out_emb), "--flat",
+            "--name-style", "artist-title", "--no-online",
+            "--report", str(self.tmp / "emb.csv"),
+        ])
+        self.assertEqual(rc3, 0)
+        us3 = ID3(str(out_emb / "Artist - Song.mp3")).getall("USLT")
+        self.assertTrue(us3)
+        self.assertEqual(str(us3[0].text), "真实内嵌歌词第一行")
+
+        rc4 = quiet(prep.main, [
+            str(emb), "-o", str(out_nolyr), "--flat",
+            "--name-style", "artist-title", "--no-online", "--no-lyrics",
+            "--report", str(self.tmp / "nolyr.csv"),
+        ])
+        self.assertEqual(rc4, 0)
+        self.assertFalse(ID3(str(out_nolyr / "Artist - Song.mp3")).getall("USLT"))
+
 
 if __name__ == "__main__":
     unittest.main()

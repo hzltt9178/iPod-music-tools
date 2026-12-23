@@ -868,15 +868,16 @@ def build_tracks(srcs, args, ffmpeg, ffprobe, fetcher, log=say,
         t.disc = meta["disc"]
         t.year, t.genre, t.composer = meta["year"], meta["genre"], meta["composer"]
 
-        # 歌词：外部 .lrc 优先（可更新），否则沿用内嵌 USLT
-        lrc = find_lrc(src, extra_dirs=extra_dirs, lrc_index=lrc_index)
-        if lrc and not args.no_lyrics:
-            t.lyrics = lrc_to_plain(
-                read_text(lrc),
-                placeholder=getattr(args, "lyrics_placeholder", LYRICS_PLACEHOLDER),
-            )
-        if not t.lyrics and meta["lyrics"]:
-            t.lyrics = lrc_to_plain(meta["lyrics"])
+        # 歌词：外部 .lrc 优先（可更新），否则沿用内嵌 USLT；无歌词时按占位规则写入纯音乐提示
+        if not args.no_lyrics:
+            placeholder = getattr(args, "lyrics_placeholder", LYRICS_PLACEHOLDER)
+            lrc = find_lrc(src, extra_dirs=extra_dirs, lrc_index=lrc_index)
+            if lrc:
+                t.lyrics = lrc_to_plain(read_text(lrc))
+            if not t.lyrics and meta["lyrics"]:
+                t.lyrics = lrc_to_plain(meta["lyrics"])
+            if not t.lyrics and placeholder:
+                t.lyrics = placeholder
 
         # 封面：内嵌 → 本地图 → 联网
         if not args.no_cover:
@@ -1311,7 +1312,7 @@ def main(argv=None):
                     help="关闭 iTunes 官方时长试听片段检测")
     ap.add_argument("--no-lyrics", action="store_true", help="不写歌词")
     ap.add_argument("--lyrics-placeholder", default=LYRICS_PLACEHOLDER,
-                    help="外部 .lrc 清洗后无正文时的占位歌词（传空串可关闭）")
+                    help="无歌词/纯音乐（缺 .lrc 或清洗后无正文）时的占位歌词（传空串可关闭）")
     ap.add_argument("--lrc-dir", action="append", default=[],
                     help="额外歌词根目录（可重复指定，如 D:\\Music\\CloudMusic\\MP3）")
     ap.add_argument("--name-style", choices=("track-title", "artist-title"),

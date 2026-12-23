@@ -41,7 +41,7 @@ description: 将网易云下载的 .ncm 或散装 .mp3/.flac/.m4a/.wav + .lrc �
 - **体积与音质偏好**：默认 `256k` CBR；要省空间用 `--bitrate 192k`，要更高码率用 `--bitrate 320k`，确需强制重编才加 `--force-transcode`。
 - **繁简标签**：默认 `zhconv` 繁转简；用户明确要保留繁体加 `--no-simplify`。
 - **离线 / 试听检测**：`--no-online` 关闭联网搜封面与试听检测；仅关试听检测用 `--no-preview-check`。
-- **歌词占位词**：外部 `.lrc` 清洗后为空（如纯音乐）默认写 `纯音乐，请欣赏`，传 `--lyrics-placeholder ""` 可关闭。
+- **歌词占位词**：无歌词/纯音乐（缺外部 `.lrc` 且无内嵌 `USLT`，或 `.lrc` 清洗后为空）默认写 `纯音乐，请欣赏`（`--lyrics-placeholder ""` 或 `--no-lyrics` 可关闭）。
 - **覆盖策略**：已存在同名输出默认安全跳过；仅在用户明确要求时加 `--overwrite`。
 
 ## `_需处理/` 与交付汇报
