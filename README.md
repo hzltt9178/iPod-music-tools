@@ -4,7 +4,7 @@
 
 ## 核心能力
 
-- **全流程预处理**（`.agents/skills/ipod-music-prep/scripts/ipod_nano_prep.py`）：`.ncm` 自动解密与原目录回溯、合规 MP3 无损复用、ID3v2.3 + UTF-16 全量重写、繁转简、600px JPEG 封面归一化、网易云 JSON/QRC 歌词清洗、iTunes 官方时长试听片段检测、`--verify-only` 并发体检、`--fix-cover` 无损修封面（内置音频区 MD5 校验）。
+- **全流程预处理**（`scripts/ipod_nano_prep.py`）：`.ncm` 自动解密与原目录回溯、合规 MP3 无损复用、ID3v2.3 + UTF-16 全量重写、繁转简、600px JPEG 封面归一化、网易云 JSON/QRC 歌词清洗、iTunes 官方时长试听片段检测、`--verify-only` 并发体检、`--fix-cover` 无损修封面（内置音频区 MD5 校验）。
 - **iOpenPod 半自动同步引导**（`scripts/iopenpod_sync.py` + `scripts/_exclusions.py`）：基于 Windows UI Automation 的单目录一次对齐辅助脚本，前置校验设备、工具、`.m3u8` 与排除曲目，汇总 `3  Review` 的容量/分组/歌单变更并在**显式确认 + TOCTOU 二次复读**一致后触发写入；异常时熔断并输出三段中文人工接管指引。
 - **辅助脚本**（`scripts/`）：
   - `embed_lyrics.py`：跨目录匹配 `.lrc` 写入 `USLT`（默认音频区 MD5 校验）
@@ -20,7 +20,7 @@
 
 ```powershell
 $PY = ".\.python\python.exe"
-$S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
+$S  = ".\scripts\ipod_nano_prep.py"
 
 # 1) 空跑预览与正式预处理
 & $PY $S "D:\Music\Inbox" -o "D:\Music\iPod" --flat --name-style artist-title --dry-run

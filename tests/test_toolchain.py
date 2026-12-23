@@ -17,11 +17,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_SCRIPTS = ROOT / ".agents" / "skills" / "ipod-music-prep" / "scripts"
 SCRIPTS = ROOT / "scripts"
-for _p in (str(SCRIPTS), str(SKILL_SCRIPTS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
 
 import ipod_nano_prep as prep  # noqa: E402
 import audit_library  # noqa: E402

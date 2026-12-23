@@ -21,11 +21,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 _SCRIPTS_DIR = Path(__file__).resolve().parent
-_REPO_ROOT = _SCRIPTS_DIR.parent
-_SKILL_SCRIPTS = _REPO_ROOT / ".agents" / "skills" / "ipod-music-prep" / "scripts"
-for _p in (str(_SCRIPTS_DIR), str(_SKILL_SCRIPTS)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from _env import REPO_ROOT, env_path, load_env  # noqa: E402
 from _exclusions import ExclusionRule, load_exclusions, matches_exclusion  # noqa: E402

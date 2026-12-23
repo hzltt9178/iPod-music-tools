@@ -4,7 +4,13 @@
 
 ## 目录结构与工具入口
 
-- `.agents/skills/ipod-music-prep/` — **首选全流程技能**（`SKILL.md`、`references/ipod-nano-5-spec.md`、`scripts/ipod_nano_prep.py` v1.1、`scripts/vendor/ncmdump.exe`）
+- `.agents/skills/` — **场景化 Skill 家族（1 总控 + 4 子技能）**
+  - `ipod-router/` — 总控路由与跨阶段编排（`references/ipod-nano-5-spec.md`）
+  - `ipod-import/` — 新歌/专辑/合辑预处理入库（`scripts/ipod_nano_prep.py`）
+  - `ipod-maintain/` — 曲库复核、补歌词、修封面、故障排查与回归测试
+  - `ipod-playlist/` — 网易云歌单顺序 `.m3u8` 与排除规则
+  - `ipod-sync/` — `iOpenPod` UIA 半自动安全同步引导与回滚
+- `scripts/ipod_nano_prep.py` — **主力全流程预处理脚本（v1.1）**
   - 支持 `.ncm/.mp3/.flac/.m4a/.wav` 解码（自动回溯原 `.ncm` 目录匹配 `.lrc` 与封面）、转码/合规复用、ID3v2.3 全量重写、网易云 JSON/QRC/制作人白名单歌词清洗与纯音乐占位、封面 600px 归一化与 `APIC type=3` 修正、iTunes `trackTimeMillis` 试听片段检测、`--name-style {track-title,artist-title}`、并发 `--verify-only`、自带音频区 MD5 校验的 `--fix-cover`
 - `scripts/_env.py` — 轻量零依赖 `.env` 加载模块，自动读取仓库根目录 `.env`（参见 `.env.example`）中的本机路径配置
 - `scripts/_exclusions.py` — 轻量零依赖排除曲目规则加载与双侧归一化匹配模块（供 `netease_order.py` 与 `iopenpod_sync.py` 共用）
@@ -24,12 +30,12 @@
 ## 运行环境（已独立脱钩，不要重装 Python）
 
 - **独立 Python 解释器**：`.\.python\python.exe`（Python 3.13，已预装 `mutagen`、`zhconv`、`openpyxl`、`PyYAML`、`pythonnet`、`psutil`；另有快捷脚本 `.\py.cmd`）
-- **外部工具**：`ffmpeg`、`ffprobe`、`fpcalc` 已在 PATH 中；`ncmdump.exe` 在 `.\ncmdump\ncmdump.exe` 与技能 `vendor/` 目录
+- **外部工具**：`ffmpeg`、`ffprobe`、`fpcalc` 已在 PATH 中；`ncmdump.exe` 在 `.\ncmdump\ncmdump.exe`（或由 `.env` 中 `IPOD_NCMDUMP` 指定）
 
 常用调用模板（在工作区根目录执行，PowerShell）：
 ```powershell
 $PY = ".\.python\python.exe"
-$S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
+$S  = ".\scripts\ipod_nano_prep.py"
 
 & $PY $S "<输入目录>" -o "<输出曲库目录>" --name-style artist-title --dry-run
 & $PY $S --verify-only "<输出曲库目录>"

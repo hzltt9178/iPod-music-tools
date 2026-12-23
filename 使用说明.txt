@@ -8,6 +8,7 @@ ncmdump\ncmdump.exe             网易云 .ncm 解密工具 v1.5.1（本地放�
 lrc2uslt.py                     把同目录同名 .lrc 歌词写进 mp3 的 ID3 USLT 帧
 scripts\                        核心辅助脚本：
   - _env.py                     读取根目录 .env 本地路径配置（零第三方依赖）
+  - ipod_nano_prep.py           全流程预处理主脚本（v1.1，解码/转码/封面/歌词/复核/修封面）
   - _exclusions.py              排除曲目规则加载与归一化匹配（供歌单与同步共用）
   - iopenpod_sync.py            基于 Windows UIA 的 iOpenPod 半自动同步引导脚本
   - embed_lyrics.py             跨目录把 .lrc 写入曲库 mp3
@@ -15,7 +16,7 @@ scripts\                        核心辅助脚本：
   - gen_audit_report.py         把体检 CSV 转为三表 Excel 体检报告
   - netease_order.py            按网易云歌单偏好顺序生成 M3U8 / 改名计划（支持 --exclude-file）
 tests\                          自动化测试套件（test_toolchain.py + test_iopenpod_sync.py，共 18 项）
-.agents\skills\ipod-music-prep\ 新一代全流程技能（ipod_nano_prep.py + 规范参考）
+.agents\skills\                 场景化 Skill 家族（ipod-router 总控 + import/maintain/playlist/sync）
 .env.example                    本地路径配置模板（复制为 .env 后填入本机真实目录）
 AGENTS.md                       工作区规则与调用约定
 ipod_db_backup_*\               iPod 数据库快照（本地备份，出事能回滚，别删，不入库）
@@ -44,11 +45,11 @@ ipod_db_backup_*\               iPod 数据库快照（本地备份，出事能�
     .\.python\python.exe  （或快捷命令 .\py.cmd）
 
 全流程主脚本（v1.1）：
-    .\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py
+    .\scripts\ipod_nano_prep.py
 
 常用命令（在仓库根目录执行，PowerShell）：
     $PY = ".\.python\python.exe"
-    $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
+    $S  = ".\scripts\ipod_nano_prep.py"
 
     & $PY $S "D:\Music\Inbox" -o "D:\Music\iPod" --dry-run    # 空跑预览
     & $PY $S "D:\Music\Inbox" -o "D:\Music\iPod"              # 正式处理（兼容存量命名加 --name-style artist-title）

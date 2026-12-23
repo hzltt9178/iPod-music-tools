@@ -175,14 +175,8 @@ def find_exe(explicit, env_var, names, extra_dirs=()):
     return ""
 
 
-def _repo_root(here: Path) -> Path:
-    # 位于 <repo>/.agents/skills/ipod-music-prep/scripts/ipod_nano_prep.py 时向上 4 层即仓库根
-    return here.parents[3] if len(here.parents) >= 4 else here.parent
-
-
 def find_ffmpeg(explicit=""):
-    here = Path(__file__).resolve().parent
-    repo = _repo_root(here)
+    repo = Path(__file__).resolve().parent.parent
     ff = find_exe(explicit, "IPOD_FFMPEG", ("ffmpeg.exe", "ffmpeg"),
                   ("C:/ffmpeg/bin", repo / "ffmpeg" / "bin"))
     if not ff:
@@ -197,10 +191,9 @@ def find_ffmpeg(explicit=""):
 
 def find_ncmdump(explicit=""):
     here = Path(__file__).resolve().parent
-    repo = _repo_root(here)
+    repo = here.parent
     return find_exe(explicit, "IPOD_NCMDUMP", ("ncmdump.exe", "ncmdump"),
-                    (here / "vendor", here.parent / "vendor",
-                     repo / "ncmdump", repo, here))
+                    (repo / "ncmdump", repo, here))
 
 
 # ---------------------------------------------------------------- 读取源素材
