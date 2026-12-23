@@ -11,6 +11,7 @@
   <a href="./README.md">简体中文</a> · <b>English</b> &nbsp;|&nbsp;
   <a href="./docs/工具集使用指南.md">Full Guide (ZH)</a> ·
   <a href="./使用说明.txt">Cheat Sheet (ZH)</a> ·
+  <a href="./CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/hzltt9178/iPod-music-tools/issues">Issues</a>
 </p>
 
@@ -263,6 +264,7 @@ If `ffmpeg`, `ffprobe`, and `fpcalc` are already installed (for example via WinG
 ### Further Reading & License
 
 - Full Guide (Chinese): [docs/工具集使用指南.md](./docs/工具集使用指南.md)
+- Changelog (Chinese): [CHANGELOG.md](./CHANGELOG.md)
 - Quick Cheat Sheet (Chinese): [使用说明.txt](./使用说明.txt)
 - Workspace Rules (Chinese): [AGENTS.md](./AGENTS.md)
 - Guided Sync Design Doc (Chinese): [docs/designs/iopenpod_sync_automation.md](./docs/designs/iopenpod_sync_automation.md)

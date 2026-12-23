@@ -11,6 +11,7 @@
   <b>简体中文</b> · <a href="./README.en.md">English</a> &nbsp;|&nbsp;
   <a href="./docs/工具集使用指南.md">完整使用指南</a> ·
   <a href="./使用说明.txt">速查手册</a> ·
+  <a href="./CHANGELOG.md">更新日志</a> ·
   <a href="https://github.com/hzltt9178/iPod-music-tools/issues">问题反馈</a>
 </p>
 
@@ -263,6 +264,7 @@ $PREP = ".\scripts\ipod_nano_prep.py"
 ### 更多文档与许可
 
 - 详细操作教程：[docs/工具集使用指南.md](./docs/工具集使用指南.md)
+- 更新日志：[CHANGELOG.md](./CHANGELOG.md)
 - 简洁命令速查：[使用说明.txt](./使用说明.txt)
 - 工作区规则与约定：[AGENTS.md](./AGENTS.md)
 - iOpenPod 同步设计文档：[docs/designs/iopenpod_sync_automation.md](./docs/designs/iopenpod_sync_automation.md)
