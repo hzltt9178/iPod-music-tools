@@ -8,10 +8,13 @@ ncmdump\ncmdump.exe             网易云 .ncm 解密工具 v1.5.1（本地放�
 lrc2uslt.py                     把同目录同名 .lrc 歌词写进 mp3 的 ID3 USLT 帧
 scripts\                        核心辅助脚本：
   - _env.py                     读取根目录 .env 本地路径配置（零第三方依赖）
+  - _exclusions.py              排除曲目规则加载与归一化匹配（供歌单与同步共用）
+  - iopenpod_sync.py            基于 Windows UIA 的 iOpenPod 半自动同步引导脚本
   - embed_lyrics.py             跨目录把 .lrc 写入曲库 mp3
   - audit_library.py            对曲库目录做全量体检，输出 CSV
   - gen_audit_report.py         把体检 CSV 转为三表 Excel 体检报告
-  - netease_order.py            按网易云歌单偏好顺序生成 M3U8 / 改名计划
+  - netease_order.py            按网易云歌单偏好顺序生成 M3U8 / 改名计划（支持 --exclude-file）
+tests\                          自动化测试套件（test_toolchain.py + test_iopenpod_sync.py，共 18 项）
 .agents\skills\ipod-music-prep\ 新一代全流程技能（ipod_nano_prep.py + 规范参考）
 .env.example                    本地路径配置模板（复制为 .env 后填入本机真实目录）
 AGENTS.md                       工作区规则与调用约定
@@ -30,14 +33,14 @@ ipod_db_backup_*\               iPod 数据库快照（本地备份，出事能�
        ↓  ipod_nano_prep.py（解码 / 合规复用或转码 / 补封面 / 写 ID3v2.3 与 USLT / 归档）
 ② 落盘到输出曲库目录（按专辑分目录或 --flat 平铺）
        ↓  --verify-only 只读复核 / audit_library.py + gen_audit_report.py 按需体检
-③ 人工打开 iOpenPod 同步到 iPod nano 5
-       ↓  点 Sync 前务必核对右上角 Net 数值
+③ 打开 iOpenPod 手动同步，或运行 scripts\iopenpod_sync.py 半自动同步到 iPod nano 5
+       ↓  点 Sync 前务必核对右上角 Net 数值与变更分组
 ④ 完成
 
 
 一、核心脚本调用（Python 环境）
 ------------------------------------------------
-解释器（可在工作区内置独立 Python 3.13，或使用系统 Python；依赖 mutagen / zhconv / openpyxl）：
+解释器（可在工作区内置独立 Python 3.13，或使用系统 Python；依赖 mutagen / zhconv / openpyxl / PyYAML / pythonnet / psutil）：
     .\.python\python.exe  （或快捷命令 .\py.cmd）
 
 全流程主脚本（v1.1）：
@@ -51,7 +54,7 @@ ipod_db_backup_*\               iPod 数据库快照（本地备份，出事能�
     & $PY $S "D:\Music\Inbox" -o "D:\Music\iPod"              # 正式处理（兼容存量命名加 --name-style artist-title）
     & $PY $S --verify-only "D:\Music\iPod"                    # 并发只读复核
     & $PY $S --fix-cover "D:\Music\iPod"                      # 原位修封面帧 type=3（内置音频区 MD5 校验）
-    & $PY -m unittest discover -s ".\tests" -v                # 运行 9 项回归测试
+    & $PY -m unittest discover -s ".\tests" -v                # 运行全量自动化测试（18 项）
 
 
 二、ncmdump（命令行）
@@ -66,12 +69,17 @@ ipod_db_backup_*\               iPod 数据库快照（本地备份，出事能�
 来源：https://github.com/taurusxin/ncmdump  (MIT)
 
 
-三、iOpenPod（图形界面）
+三、iOpenPod（图形界面与半自动同步引导）
 ------------------------------------------------
 位置：.\iOpenPod\iOpenPod.exe
 
 双击运行，无需安装 Python。插入 iPod 并确认识别为驱动器后：
   选设备 → 浏览/编辑曲库 → Sync with Host → 勾选要同步的内容 → Sync
+
+也可使用半自动引导脚本（先做前置校验，推进到 3  Review 摘要后强制确认并二次复读才写入）：
+    & $PY .\scripts\iopenpod_sync.py --probe       # 只读检查当前页面控件兼容性
+    & $PY .\scripts\iopenpod_sync.py --dry-run     # 前置体检并停在 3  Review（不写入）
+    & $PY .\scripts\iopenpod_sync.py               # 正式引导同步（确认 + 二次复读后写入）
 
 转码依赖：FFmpeg、FFprobe、Chromaprint(fpcalc)。
 如果重开后仍提示 Missing，不要再点 Install Missing Tools，直接重启 iOpenPod，或从

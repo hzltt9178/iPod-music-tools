@@ -36,6 +36,12 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+from _env import load_env  # noqa: E402
+from _exclusions import PUNCT_RE, load_exclusions, matches_exclusion, normalize_match_text  # noqa: E402
+
 try:
     from mutagen import File as MutagenFile
 except ImportError:
@@ -51,7 +57,6 @@ ALBUM_KEYS = ("TALB", "album", "\xa9alb", "ALBUM")
 NOISE_RE = re.compile(r"[\(\（\[\【](?:feat\.?|ft\.?|with|live|remaster(?:ed)?|remix|demo|"
                       r"现场|伴唱|翻自|cover)[^\)\）\]\】]*[\)\）\]\】]", re.I)
 BRACKET_RE = re.compile(r"[\(\（\[\【][^\)\）\]\】]*[\)\）\]\】]")
-PUNCT_RE = re.compile(r"[\s_\-·・.,，。、:：;；!！?？'\"“”‘’()（）\[\]【】/\\|~`@#$%^&*+=<>《》]+")
 # 行首的「12. 」「03、」这类序号；后面紧跟数字则不剥（避免吃掉 "3.5 Hours" / "1984"）
 INDEX_PREFIX_RE = re.compile(r"^\s*\d{1,3}[.、)．]\s*(?!\d)")
 
@@ -71,7 +76,7 @@ def norm(s: str) -> str:
 
 def norm_keep_brackets(s: str) -> str:
     """弱归一：保留括号（区分 Live / Remix 版本）。"""
-    return PUNCT_RE.sub("", nfkc(s).lower())
+    return normalize_match_text(s)
 
 
 def split_artists(s: str) -> list[str]:
@@ -444,6 +449,7 @@ def main(argv=None) -> int:
     ap.add_argument("--absolute", action="store_true", help="M3U8 写绝对路径")
     ap.add_argument("--rename-prefix", action="store_true", help="额外输出改名计划 CSV")
     ap.add_argument("--apply-rename", action="store_true", help="按顺序真正重命名文件（谨慎）")
+    ap.add_argument("--exclude-file", default="", help="排除曲目清单文件（优先于 .env 的 IPOD_EXCLUDED_FILE）")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
 
@@ -453,12 +459,37 @@ def main(argv=None) -> int:
         if not p.exists():
             sys.stderr.write(f"{label}不存在：{p}\n")
             return 1
+
+    load_env()
+    exclude_raw = a.exclude_file.strip() or os.environ.get("IPOD_EXCLUDED_FILE", "").strip()
+    try:
+        exclude_rules = load_exclusions(Path(exclude_raw) if exclude_raw else None)
+    except OSError as exc:
+        sys.stderr.write(f"{exc}\n")
+        return 1
+
     out_dir.mkdir(parents=True, exist_ok=True)
 
     wants = read_order(order_path)
     if not wants:
         sys.stderr.write("顺序清单里没解析出任何曲目，检查文件格式。\n")
         return 1
+
+    if exclude_rules:
+        kept: list[Want] = []
+        excluded = 0
+        for w in wants:
+            if matches_exclusion(exclude_rules, w.title, w.artist):
+                excluded += 1
+            else:
+                kept.append(w)
+        wants = kept
+        if excluded and not a.quiet:
+            print(f"已按排除清单过滤：{excluded} 首")
+        if not wants:
+            if not a.quiet:
+                print("全部曲目均被排除清单过滤，未生成播放列表。")
+            return 0
 
     tracks = scan_library(music_root)
     if not tracks:

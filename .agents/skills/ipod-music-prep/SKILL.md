@@ -26,7 +26,7 @@ iPod 只读内嵌元数据：外挂 `.lrc` 不会被读取，封面帧类型不�
 脚本：`scripts/ipod_nano_prep.py`（单文件，依赖 `mutagen` 与 `ffmpeg`，`ncmdump.exe` 可放在 `scripts/vendor/` 或仓库 `ncmdump/` 目录）
 
 ```powershell
-$PY = ".\.python\python.exe"   # 工作区独立解释器，已内置 mutagen / zhconv / openpyxl
+$PY = ".\.python\python.exe"   # 工作区独立解释器，已内置 mutagen / zhconv / openpyxl / PyYAML / pythonnet / psutil
 $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
 
 # 1) 先空跑，确认要处理的曲目与落点（不写文件、不联网）
@@ -95,7 +95,7 @@ $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
 1. 完成/跳过/需处理/失败各多少首，封面与歌词的覆盖数
 2. 输出根目录的绝对路径，以及报告 CSV 路径
 3. 若用了 `--album` / `--renumber`，说明音轨号是重排的
-4. 下一步：用 iOpenPod 同步，**同步前核对 Sync 面板右上角 Net 数值**（正常应是新增体积；若显示等于整库大小，说明判重失效，不要点 Sync）
+4. 下一步：用 `iOpenPod.exe` 手动同步，或通过 `scripts/iopenpod_sync.py`（先 `--dry-run`，显式确认 + 二次复读后写入）同步，**同步前核对 Sync 面板右上角 Net 数值**（正常应是新增体积；若显示等于整库大小，说明判重失效，不要点 Sync）
 5. 若跑过 `--verify-only`，把"合规 n / 总数"与主要问题类型一并说明
 
 ## 常见故障
