@@ -39,7 +39,7 @@ $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
 
 ## 关键规则与红线
 
-1. **ID3 写入规范**：只动标签不动音频时使用 `mutagen`，一律写入 **ID3v2.3 + UTF-16**（`tag.save(path, v2_version=3)`），USLT 固定 `encoding=1, lang="chi"/"eng", desc=""`，APIC 必须为 `type=3`（front cover）。禁止写 ID3v2.4 / UTF-8 或 `APIC type=0`。
+1. **ID3 写入规范**：只动标签不动音频时使用 `mutagen`，一律写入 **ID3v2.3 + UTF-16**（`tag.save(path, v2_version=3)`），USLT 固定 `encoding=1, lang="chi"/"eng", desc=""`，APIC 必须为 `type=3`（front cover）；**纯音乐 / 无外部 `.lrc` 且无内嵌歌词的曲目**默认统一写入占位歌词 `USLT(encoding=1, lang="chi", desc="", text="纯音乐，请欣赏")`（与主库既有纯音乐一致，传 `--lyrics-placeholder ""` 可关闭）。禁止写 ID3v2.4 / UTF-8 或 `APIC type=0`。
 2. **先检查再修改**：任何批量处理、改标签、改名或删除前，先用 `--dry-run` / `--verify-only` 复核并向用户报告诊断；**所有删除、重命名操作必须先征得用户同意**。
 3. **音频无损验收**：只改标签（补歌词、修封面）的批量操作，必须校验“跳过 ID3 头部后的音频区 MD5 不变”（`--fix-cover` 与 `embed_lyrics.py` 已内置自动校验）。
 4. **禁止直接操作 iPod 数据库**：绝不直接读写 `iPod_Control` / `iTunesDB`；同步仅能通过 `.\iOpenPod\iOpenPod.exe` 手动完成，或通过 `scripts/iopenpod_sync.py` 在**显式确认 + TOCTOU 二次复读**一致后代点 `executeSync`（点 Sync 前务必核对右上角 Net 数值与变更分组；若异常切勿放行）。

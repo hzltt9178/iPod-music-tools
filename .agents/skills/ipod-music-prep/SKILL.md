@@ -49,7 +49,7 @@ $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
 额外常用开关：
 - `--name-style artist-title`：输出 `艺人 - 曲名.mp3`（默认 `track-title` 输出 `NN - 曲名.mp3`）
 - `--lrc-dir "D:\Music\CloudMusic\MP3"`：追加外部歌词搜索目录（可重复指定）
-- `--lyrics-placeholder "纯音乐，请欣赏"`：外部 `.lrc` 清洗后为空时写入的占位文本（传 `""` 关闭）
+- `--lyrics-placeholder "纯音乐，请欣赏"`：无歌词/纯音乐（缺外部 `.lrc` 且无内嵌歌词，或 `.lrc` 清洗后为空）时默认写入的占位文本（传 `""` 关闭）
 - `--no-preview-check`：关闭 iTunes 官方时长试听片段检测（`--no-online` 会自动关闭）
 
 `python` 不在 PATH 时用上面的托管解释器全路径；再找不到就 `where python` / `py -3` 试一次，别去装新环境。
@@ -58,7 +58,7 @@ $S  = ".\.agents\skills\ipod-music-prep\scripts\ipod_nano_prep.py"
 
 1. **解码**：若输入含 `.ncm`，按目录分组调用 `ncmdump.exe -d <目录> -o <输出>/_解码中`，得到 mp3/flac；跑完自动清理 `_解码中`。
 2. **读源**：`ffprobe` 取时长/采样率/声道/码率，`mutagen` 取标题/艺人/专辑/音轨/年份/流派/封面/内嵌歌词。
-3. **补全**：封面优先级 = 内嵌 APIC → 同目录 `cover/folder/front/album` 图或唯一一张图 → iTunes 搜索接口（`--no-online` 可关）。歌词优先级 = 同名 `.lrc` → 已内嵌 USLT。
+3. **补全**：封面优先级 = 内嵌 APIC → 同目录 `cover/folder/front/album` 图或唯一一张图 → iTunes 搜索接口（`--no-online` 可关）。歌词优先级 = 同名 `.lrc` → 已内嵌 USLT → 默认纯音乐占位 `纯音乐，请欣赏`（`--lyrics-placeholder ""` 或 `--no-lyrics` 可关）。
 4. **转码**：源已是合规 mp3（≤320 kbps、44.1/48 kHz、≤2 声道）就**直接复用不重编码**，只重写标签；否则 `libmp3lame` 重编码（默认 256k CBR，`--bitrate 320k` 可调，`--force-transcode` 强制重编）。
 5. **写标签 + 校验 + 归档**：清空旧帧后按统一规则重写 ID3v2.3，逐首复读校验，落盘到 `<输出>/<专辑>/`，出 CSV 报告。
 
