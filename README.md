@@ -36,10 +36,11 @@
 | :---: | :--- | :--- |
 | 🎵 | **解密与不伤音质复用** | 自动调 `ncmdump` 解密 `.ncm`，并回原文件夹翻出同名 `.lrc` 和封面图。本身已经合规的 MP3 直接复用音频，不二次有损压制。 |
 | 🖼️ | **修乱码与封面** | 全部重写为经典 iPod 稳认的 `ID3v2.3 + UTF-16`，默认繁体转简体；封面统一压成 ≤600×600 JPEG（<400 KB）并标成 `APIC type=3`（正面封面）。 |
-| 📝 | **洗歌词并塞进 MP3** | 去掉网易云 JSON/QRC 乱码行和“作词/编曲”等制作人信息，写进 MP3 内嵌 `USLT`（iPod 不看外面的 `.lrc`）；纯音乐默认写一句占位提示。 |
+| 📝 | **洗歌词并塞进 MP3** | 去掉网易云 JSON/QRC 乱码行和“作词/编曲”等制作人信息，写进 MP3 内嵌 `USLT`（iPod 不看外面的 `.lrc`）。没有外部 `.lrc` 且无内嵌歌词（或清洗后无正文）的曲目，默认写入占位句 `纯音乐，请欣赏`（传 `--lyrics-placeholder ""` 可关闭）。 |
 | 🔍 | **揪试听片段 + 无损体检** | 对比 iTunes 官方时长，把 30 秒试听残缺版隔离进 `_需处理\`；支持 `--verify-only` 快速体检和 `--fix-cover` 原位修封面（自动核对音频区 MD5，不动声音数据）。 |
 | 📋 | **按网易云歌单排顺序** | `netease_order.py` 按网易云歌单清单生成 `.m3u8` 或改名计划，支持用 `--exclude-file` 过滤掉永久不要的歌。 |
 | 🔄 | **iOpenPod 半自动同步** | `iopenpod_sync.py` 通过 Windows UI Automation 把 `iOpenPod.exe` 推进到 `3  Review`，列出容量和增删变化；等你敲完确认口令、二次复读完全一致才点写入，不对劲立刻停下并教你手动怎么点。 |
+| 🤖 | **5 个场景化 AI Skill** | `.agents/skills/` 提供 `ipod-router`（总控）+ `ipod-import` / `ipod-maintain` / `ipod-playlist` / `ipod-sync` 四个子技能；在支持 Skill 的 AI 助手里直接用大白话吩咐，就能按安全顺序分步执行。 |
 
 <a id="formats"></a>
 ## 支持格式与输出规格
@@ -53,7 +54,7 @@
 | `.jpg` / `.jpeg` / `.png` | 自动抓内嵌图或目录封面，压成 ≤600px JPEG | — | `ffmpeg` |
 
 > [!NOTE]
-> **输出规格与兼容边界**：音频统一为 `libmp3lame` CBR（44.1/48 kHz，≤320 kbps，默认 256k）；标签 `ID3v2.3 + UTF-16`；封面 `APIC type=3`；歌词 `USLT` 纯文本。默认按 `<输出目录>/<专辑>/<NN> - <曲名>.mp3` 放，加 `--flat --name-style artist-title` 可平铺成 `艺人 - 曲名.mp3`。  
+> **输出规格与兼容边界**：音频统一为 `libmp3lame` CBR（44.1/48 kHz，≤320 kbps，默认 256k）；标签 `ID3v2.3 + UTF-16`；封面 `APIC type=3`；歌词 `USLT` 纯文本（缺歌词默认写占位句 `纯音乐，请欣赏`）。默认按 `<输出目录>/<专辑>/<NN> - <曲名>.mp3` 放，加 `--flat --name-style artist-title` 可平铺成 `艺人 - 曲名.mp3`。  
 > iPod classic / Video / nano / mini / shuffle 都能直接播（不支持封面或歌词的老机子会自动忽略）；iPod touch 可以用产出的 MP3，但不适用 `iOpenPod` 同步。
 
 <a id="requirements"></a>
@@ -134,6 +135,9 @@ $PREP = ".\scripts\ipod_nano_prep.py"
 
 # 完全离线处理（不联网补封面，也不查 iTunes 官方时长）
 & $PY $PREP "D:\Music\Inbox" -o "D:\Music\iPod" --no-online
+
+# 不给缺歌词的曲目自动写“纯音乐，请欣赏”占位句
+& $PY $PREP "D:\Music\Inbox" -o "D:\Music\iPod" --lyrics-placeholder ""
 ```
 
 ### 2. 体检、无损修封面、跨目录补歌词
@@ -237,8 +241,8 @@ $PREP = ".\scripts\ipod_nano_prep.py"
 
 | 路径 | 干嘛的 |
 | :--- | :--- |
-| `scripts/ipod_nano_prep.py` | 主力预处理脚本（解码、转码/复用、ID3v2.3、封面归一化、歌词清洗、纯音乐占位、试听检测、复核与修封面） |
-| `.agents/skills/` | 场景化 Skill 家族：`ipod-router`（总控与 `references/ipod-nano-5-spec.md`）+ `ipod-import` / `ipod-maintain` / `ipod-playlist` / `ipod-sync` |
+| `scripts/ipod_nano_prep.py` | 主力预处理脚本（解码、转码/复用、ID3v2.3、封面归一化、歌词清洗、默认占位歌词、试听检测、复核与修封面） |
+| `.agents/skills/` | 场景化 Skill 套件：`ipod-router`（总控 + `references/ipod-nano-5-spec.md`）、`ipod-import`（导入）、`ipod-maintain`（维护）、`ipod-playlist`（歌单）、`ipod-sync`（同步） |
 | `scripts/iopenpod_sync.py` | 基于 Windows UI Automation 的 iOpenPod 半自动同步脚本 |
 | `scripts/embed_lyrics.py` | 跨目录找 `.lrc` 写进 MP3 `USLT`（默认校验音频区 MD5） |
 | `scripts/netease_order.py` | 按网易云歌单生成 `.m3u8` / 改名计划（支持排除列表） |

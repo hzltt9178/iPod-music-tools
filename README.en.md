@@ -36,10 +36,11 @@
 | :---: | :--- | :--- |
 | 🎵 | **Decrypt & Lossless Reuse** | Decrypts `.ncm` via `ncmdump` and looks back in the original folder for matching `.lrc` and cover images. Already compliant MP3s reuse their audio stream directly without re-encoding. |
 | 🖼️ | **Clean Tags & Covers** | Rewrites all tags to `ID3v2.3 + UTF-16` (with optional Traditional-to-Simplified Chinese conversion). Resizes cover art to ≤600×600 JPEG (<400 KB) and enforces `APIC type=3` (front cover). |
-| 📝 | **Lyrics Cleaning & Embedding** | Strips timestamps, NetEase JSON/QRC artifacts, and credit lines ("Lyricist/Composer/etc."), then embeds plain text into the MP3 `USLT` frame (classic iPods ignore external `.lrc` files). |
+| 📝 | **Lyrics Cleaning & Embedding** | Strips timestamps, NetEase JSON/QRC artifacts, and credit lines ("Lyricist/Composer/etc."), then embeds plain text into the MP3 `USLT` frame (classic iPods ignore external `.lrc` files). Tracks with no external `.lrc` and no embedded lyrics (or empty after cleanup) get the placeholder `纯音乐，请欣赏` by default (pass `--lyrics-placeholder ""` to disable). |
 | 🔍 | **Preview Check & Safe Audit** | Compares local duration against iTunes official duration to quarantine 30-second preview clips into `_需处理\`. Supports `--verify-only` audits and in-place `--fix-cover` repairs with audio-only MD5 verification. |
 | 📋 | **Playlist Ordering & Exclusions** | `netease_order.py` generates `.m3u8` playlists or rename plans from NetEase playlist exports, with `--exclude-file` support for permanently skipped tracks. |
 | 🔄 | **Guided iOpenPod Sync** | `iopenpod_sync.py` drives `iOpenPod.exe` via Windows UI Automation up to `3  Review`, summarizes storage and group changes, and only clicks Sync after explicit typed confirmation plus a second TOCTOU re-read. Any anomaly aborts safely with manual next steps. |
+| 🤖 | **5 Scenario AI Skills** | `.agents/skills/` ships `ipod-router` (orchestrator) plus 4 focused sub-skills: `ipod-import`, `ipod-maintain`, `ipod-playlist`, and `ipod-sync`, so compatible AI assistants can run multi-step workflows safely in plain language. |
 
 <a id="formats"></a>
 ## Formats & Output Spec
@@ -53,7 +54,7 @@
 | `.jpg` / `.jpeg` / `.png` | Extracted from file or folder, resized to ≤600px JPEG | — | `ffmpeg` |
 
 > [!NOTE]
-> **Target Output & Device Compatibility**: Audio is `libmp3lame` CBR (44.1/48 kHz, ≤320 kbps, default 256k); tags are `ID3v2.3 + UTF-16`; cover is `APIC type=3`; lyrics are plain-text `USLT`. Output defaults to `<out>/<Album>/<NN> - <Title>.mp3`, or flat `Artist - Title.mp3` with `--flat --name-style artist-title`.  
+> **Target Output & Device Compatibility**: Audio is `libmp3lame` CBR (44.1/48 kHz, ≤320 kbps, default 256k); tags are `ID3v2.3 + UTF-16`; cover is `APIC type=3`; lyrics are plain-text `USLT` (missing lyrics default to `纯音乐，请欣赏`). Output defaults to `<out>/<Album>/<NN> - <Title>.mp3`, or flat `Artist - Title.mp3` with `--flat --name-style artist-title`.  
 > Works directly on iPod classic, Video, nano, mini, and shuffle (models without cover or lyrics support simply ignore those frames). On iPod touch, the generated MP3s work fine, but `iOpenPod` sync does not apply.
 
 <a id="requirements"></a>
@@ -134,6 +135,9 @@ $PREP = ".\scripts\ipod_nano_prep.py"
 
 # Fully offline (disables both iTunes cover lookup and preview-clip duration checks)
 & $PY $PREP "D:\Music\Inbox" -o "D:\Music\iPod" --no-online
+
+# Disable the default instrumental placeholder lyrics
+& $PY $PREP "D:\Music\Inbox" -o "D:\Music\iPod" --lyrics-placeholder ""
 ```
 
 ### 2. Audit, Fix Covers, and Embed Lyrics
@@ -237,8 +241,8 @@ If `ffmpeg`, `ffprobe`, and `fpcalc` are already installed (for example via WinG
 
 | Path | Role |
 | :--- | :--- |
-| `scripts/ipod_nano_prep.py` | Main prep script (decode, transcode/reuse, ID3v2.3, cover normalization, lyrics cleanup, instrumental placeholder, preview check, verify & fix-cover) |
-| `.agents/skills/` | Scenario skill suite: `ipod-router` (orchestrator + `references/ipod-nano-5-spec.md`) + `ipod-import` / `ipod-maintain` / `ipod-playlist` / `ipod-sync` |
+| `scripts/ipod_nano_prep.py` | Main prep script (decode, transcode/reuse, ID3v2.3, cover normalization, lyrics cleanup, default placeholder lyrics, preview check, verify & fix-cover) |
+| `.agents/skills/` | 5-skill suite: `ipod-router` (orchestrator + `references/ipod-nano-5-spec.md`), `ipod-import`, `ipod-maintain`, `ipod-playlist`, and `ipod-sync` |
 | `scripts/iopenpod_sync.py` | Windows UI Automation guided sync helper for `iOpenPod` |
 | `scripts/embed_lyrics.py` | Cross-folder `.lrc` → `USLT` embedder (audio MD5 verified by default) |
 | `scripts/netease_order.py` | NetEase playlist → `.m3u8` / rename plan generator with exclusion support |
